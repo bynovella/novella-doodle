@@ -14,14 +14,14 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 gh api "$R/pulls/$pr" --jq .body >"$tmp/body"
-gh api --paginate "$R/issues/$pr/comments" --jq '.[] | select(.body | contains("### 🖼️ This PR, roughly")) | .id' | head -1 >"$tmp/cid"
+gh api --paginate "$R/issues/$pr/comments" --jq '.[] | select(.body | contains("<!-- pr-doodle sha=")) | .id' | head -1 >"$tmp/cid"
 cid=$(cat "$tmp/cid")
 [[ -n $cid ]] && gh api "$R/issues/comments/$cid" --jq .body >"$tmp/comment" || : >"$tmp/comment"
 
 doodle_py='
 import re, sys
 repo = sys.argv[1]
-pat = re.compile(r"^.*(<!-- pr-doodle\b|!\[[^\]]*\]\(https://github\.com/" + re.escape(repo) + r"/raw/[0-9a-f]{40}/[^)]*\.(?:png|gif)\)).*$", re.M)
+pat = re.compile(r"^.*<!-- pr-doodle sha=.*$", re.M)
 '
 
 if [[ $cmd == find ]]; then
